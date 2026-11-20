@@ -25,7 +25,17 @@ if (-not $isAdmin) {
 }
 
 $ErrorActionPreference = 'Stop'
+# Fortschrittsanzeigen der ADSync-Cmdlets aus: Sie zeichnen in Windows PowerShell 5.1 in die
+# Konsole und können die Cursorposition verschieben (Verdacht für fehlende Zeilenumbrüche).
+$ProgressPreference = 'SilentlyContinue'
 Import-Module ADSync
+
+# Steht der Cursor nicht am Zeilenanfang, erst einen Umbruch schreiben. Hält die Ausgabe
+# zeilenweise, egal was zwischen zwei Abfragen in die Konsole geschrieben hat.
+function Write-Zeile([string]$Text, [string]$Farbe) {
+    try { if ($Host.UI.RawUI.CursorPosition.X -ne 0) { Write-Host '' } } catch { }
+    Write-Host $Text -ForegroundColor $Farbe
+}
 
 # --- Vorab prüfen ---
 $sched = Get-ADSyncScheduler
@@ -84,7 +94,7 @@ while ($true) {
             $line = "{0,-8} {1,-45} {2,-22} {3,-20} Start: {4:HH:mm:ss}  Dauer: {5}" -f
                 (Get-Date -Format 'HH:mm:ss'), $run.ConnectorName, $run.RunProfileName, $status,
                 $run.StartDate.ToLocalTime(), $dauer
-            Write-Host $line.TrimEnd() -ForegroundColor $color
+            Write-Zeile $line.TrimEnd() $color
         }
     }
 
