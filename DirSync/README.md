@@ -49,6 +49,26 @@ tatsächlich greift – `ms-DS-ConsistencyGuid`, wenn gesetzt, sonst `objectGUID
 `-IncludeAnchorDetails` werden beide Werte samt Herkunft ausgegeben. `-Server` wählt einen
 bestimmten Domänencontroller.
 
+## Start-SyncAndWatch.ps1
+
+Startet einen Sync-Zyklus von Entra Connect und zeigt die einzelnen Runs live in der Konsole an,
+wie die Ansicht „Operations“ im Synchronization Service Manager: Connector, Run-Profil, Status,
+Startzeit und Dauer, farbig nach Ergebnis. Am Ende kommt eine Zusammenfassung, Runs ohne
+`success` werden gesondert gemeldet.
+
+```powershell
+.\Start-SyncAndWatch.ps1
+.\Start-SyncAndWatch.ps1 -PolicyType Initial
+```
+
+- Auf dem Entra-Connect-Server ausführen. Ohne Adminrechte startet sich das Skript selbst neu
+  mit erhöhten Rechten (UAC-Abfrage).
+- Läuft schon ein Zyklus, startet es keinen zweiten, sondern beobachtet den laufenden.
+- Im Staging-Modus gibt es einen Hinweis: Import und Synchronisation laufen, exportiert wird nichts.
+- `-PollSeconds` (Standard 5) steuert das Abfrageintervall. Nach `-StartTimeoutSeconds` (120) ohne
+  einen einzigen Run und nach `-TotalTimeoutMinutes` (60) insgesamt gibt das Skript mit einer
+  Warnung auf. Der Sync selbst läuft dann weiter.
+
 ## Get-PTAAuthEvents.ps1
 
 Zeigt, was der Pass-through-Authentication-Agent tatsächlich verarbeitet hat – gelesen aus dem
@@ -146,4 +166,5 @@ Ordner-ACL; der KDS-Root-Key bleibt).
 Windows PowerShell 5.1. `Set-UpnMailAndProxy` und `Get-ImmutableIdForUpn` brauchen das Modul
 `ActiveDirectory`, `DeviceSyncer` zusätzlich `Microsoft.Graph` und `Out-GridView`.
 `Get-PTAAuthEvents` läuft auf dem Agent-Server und braucht Leserecht auf dem Sicherheitsprotokoll.
+`Start-SyncAndWatch` läuft als Administrator auf dem Entra-Connect-Server (Modul `ADSync`).
 `Add-NewComputerToGroup` läuft als Administrator auf jedem DC (AD-DS-Rolle, Audit „Computer Account Management“).

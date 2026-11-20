@@ -13,6 +13,7 @@ keine Installation.
 | | `Get-ImmutableIdForUpn.ps1` | Welcher Anker gilt je Benutzer: ObjectGUID oder ConsistencyGuid |
 | | `Get-PTAAuthEvents.ps1` | Anmeldungen über Pass-through Authentication im Klartext |
 | | `Add-NewComputerToGroup.ps1` | Neue Computerkonten (Event 4741) automatisch in die Sync-Gruppe aufnehmen |
+| | `Start-SyncAndWatch.ps1` | Entra-Connect-Sync-Zyklus starten und die Runs live mitverfolgen |
 | [Vorlagen](Vorlagen/) | drei Skripte | Fertige Logik mit festen Werten – vor dem Lauf anpassen |
 
 ## Was bewusst nicht hier liegt
