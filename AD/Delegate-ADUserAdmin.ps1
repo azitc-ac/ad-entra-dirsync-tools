@@ -40,9 +40,9 @@ function get-OUs{
     )
 
     $OUs = @()
-    #$OUs += "OU=Users,OU=Germany,OU=Prym Holding,DC=Prym,DC=com"
-    #$OUs += "DC=Prym,DC=com"
-    #$OUs += "OU=Test_IT,OU=Germany,OU=Prym Holding,DC=Prym,DC=com"
+    #$OUs += "OU=Users,OU=Germany,OU=Contoso Holding,DC=contoso,DC=com"
+    #$OUs += "DC=contoso,DC=com"
+    #$OUs += "OU=Test_IT,OU=Germany,OU=Contoso Holding,DC=contoso,DC=com"
     foreach($AccountType in $AccountTypes){
         $OUs += (Get-ADOrganizationalUnit -Filter 'name -eq $AccountType').distinguishedName
         if($AccountType -eq "Administrative Users"){
