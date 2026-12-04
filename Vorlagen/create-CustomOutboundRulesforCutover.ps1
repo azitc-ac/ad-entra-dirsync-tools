@@ -104,9 +104,6 @@ foreach ($line in $content) {
         $tempObject | Add-Member -MemberType NoteProperty -Name "Command" -Value "Get-ADSyncRule"
     }
     else{
-        if($dbg -eq 1){
-            "Huhu"
-        }
         #if($line -match "^\s*-\w+\s+.+\s*``") {
         if($line -match "^\s*-\w+\s+.+\s*(``)?$"){
             # Zeile parsen und zum temporären Objekt hinzufügen
