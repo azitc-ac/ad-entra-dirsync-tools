@@ -15,7 +15,7 @@
 #                             dieser OUs (inkl. Unter-OUs) liegt. Trenner ist ';' (DNs enthalten selbst Kommas).
 #                             Geprüft wird der Ort zum Zeitpunkt des Events - wird das Konto erst danach
 #                             verschoben, wird es nicht erfasst.
-#   .\Add-NewComputerToGroup.ps1 -RemoveGmsa    Räumt das nicht mehr benötigte gMSA samt Rechten auf (mit Rückfrage)
+#   .\Add-NewComputerToGroup.ps1 -RemoveGmsa    Räumt ein mit -UseGmsa angelegtes gMSA samt Rechten auf (mit Rückfrage)
 #   .\Add-NewComputerToGroup.ps1 -GroupName X -ComputerSam NAME$
 #                                               Nimmt genau dieses Konto auf. So ruft der Task das Skript auf: der
 #                                               Event-Trigger reicht TargetUserName aus Event 4741 durch - das Skript

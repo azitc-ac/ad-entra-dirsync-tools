@@ -26,7 +26,7 @@ if (-not $isAdmin) {
 
 $ErrorActionPreference = 'Stop'
 # Fortschrittsanzeigen der ADSync-Cmdlets aus: Sie zeichnen in Windows PowerShell 5.1 in die
-# Konsole und können die Cursorposition verschieben (Verdacht für fehlende Zeilenumbrüche).
+# Konsole und können die Cursorposition verschieben, sodass Zeilenumbrüche fehlen.
 $ProgressPreference = 'SilentlyContinue'
 Import-Module ADSync
 
