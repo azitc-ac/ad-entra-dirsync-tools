@@ -1,7 +1,7 @@
 ﻿Import-Module ActiveDirectory
 
 # Pfad zur CSV-Datei
-$csvPath = "C:\tools\scripts\Users_(OU=Users,OU=HomeOU,DC=home,DC=local).csv"
+$csvPath = "C:\tools\scripts\Users_(OU=Users,OU=SourceOU,DC=example,DC=local).csv"
 
 # target OU
 $OU = "OU=Import,OU=Users,OU=TESTOU,DC=test,DC=local"

@@ -74,7 +74,7 @@ Write-Host "`nNow perform a sync and check the results. If everything ran smooth
 pause
 ### step 3 - user restoren
 
-#region user restore from recycle bin ################### hier muss noch eine routine rein, dass nur die returned werden, die auch zuvor gelöscht wurden
+#region user restore from recycle bin  # Hinweis: stellt alle geloeschten Benutzer wieder her, deren UPN auf den Wert endet - nicht nur die zuvor verschobenen
 Write-Host "`nRestoring accounts from recycle bin" -ForegroundColor Cyan
 $itemcount = 1
 $itemtotalcount=$Users.Count
@@ -89,7 +89,8 @@ foreach($user in $users){
     Write-Progress -Activity "Restore user from recycle bin" -PercentComplete $progress -Status "$itemcount/$itemtotalcount - Processing [$OldUPN]"
     $itemcount++
 
-    # I do the Url like this because $OldUPN is a variable and I want PowerShell to treat it like that. Also, I am not sure if $count is required, but I add it as a just in case coz some searches require it. No harm adding. 
+    # $OldUPN wird per Verkettung eingesetzt, der Rest bleibt in einfachen Anfuehrungszeichen ($filter/$count sind keine PowerShell-Variablen).
+    # $count=true zusammen mit ConsistencyLevel=eventual, weil Graph das fuer erweiterte Filter wie endsWith verlangt.
     $filterUrl = 'https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.user?$filter=endsWith(userPrincipalName,'
     $filterUrl = $filterUrl + "'$OldUPN')" + '&$count=true'
     # OR: all users
