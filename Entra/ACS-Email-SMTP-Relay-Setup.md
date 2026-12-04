@@ -1,6 +1,6 @@
 # Azure Communication Services – Email/SMTP-Relay: Setup-Doku
 
-Diese Doku hält fest, wie man einen ACS Communication Service für SMTP-Relay-Versand (z.B. für `Send-Notification` in `run-userHygieneProcess_cloud.ps1`) von Grund auf aufsetzt — inklusive aller Stolperfallen, die wir beim Aufbau des Test-Tenant-Setups (`comsvc-edge`, Tenant `contoso.onmicrosoft.com`) getroffen haben. Das zugehörige Automatisierungsskript ist [New-AcsEmailRelay.ps1](New-AcsEmailRelay.ps1).
+Diese Doku hält fest, wie man einen ACS Communication Service für SMTP-Relay-Versand (z.B. für Benachrichtigungen aus Skripten per `Send-MailMessage`) von Grund auf aufsetzt — inklusive der Stolperfallen, die dabei typischerweise auftreten. Die Ressourcennamen in den Beispielen (`comsvc-edge`, `acs-email-edge`, `example.com`) sind Platzhalter. Das zugehörige Automatisierungsskript ist [New-AcsEmailRelay.ps1](New-AcsEmailRelay.ps1).
 
 ## Architektur / benötigte Ressourcen
 
@@ -17,7 +17,7 @@ Entra ID (Tenant-Ebene, unabhängig von Subscription!):
      └─ RBAC-Rolle "Communication and Email Service Owner" auf der CommunicationService-Ressource
 ```
 
-Die Entra-App-Registrierung liegt auf **Tenant-Ebene** und ist unabhängig von der Subscription — bei einem Subscription-Wechsel (wie bei uns) muss sie nicht neu angelegt werden, nur die RBAC-Rolle neu zugewiesen.
+Die Entra-App-Registrierung liegt auf **Tenant-Ebene** und ist unabhängig von der Subscription — bei einem Subscription-Wechsel muss sie nicht neu angelegt werden, nur die RBAC-Rolle neu zugewiesen.
 
 ## Ablauf (Kurzfassung)
 
@@ -48,7 +48,7 @@ The username format cannot be constructed from Entra credentials. '<acs resource
 - nicht mit einem bereits vergebenen Sender-Username kollidieren (z.B. `DoNotReply`, wenn das schon als MailFrom-Adresse existiert) → `"The username is not available"`
 
 ### 3. PowerShell zerlegt `|` und `@` im Kommandozeilen-Kontext
-Beim Versuch, den (jetzt zwar verbotenen, aber ursprünglich vorgeschlagenen) Pipe-getrennten Username per `az communication smtp-username create --username "a|b|c"` zu übergeben, riss PowerShell den String an den `|`-Zeichen auseinander und interpretierte die Teile als eigene Befehle — auch mit Anführungszeichen und selbst über eine Variable (`$name = 'a|b|c'`). Grund: irgendeine Zwischenschicht (vermutlich ein PowerShell-Wrapper von `az`) baut die Argumente intern nochmal als String zusammen und parst dabei `|` neu.
+Übergibt man einen Wert mit `|` als CLI-Parameter, z.B. `az communication smtp-username create --username "a|b|c"`, wird der String an den `|`-Zeichen zerlegt und die Teile werden als eigene Befehle interpretiert — auch mit Anführungszeichen und selbst über eine Variable (`$name = 'a|b|c'`). Ursache ist, dass die Argumente auf dem Weg zu `az` ein weiteres Mal als Kommandozeile geparst werden.
 → **Workaround**: Werte mit Sonderzeichen nicht über CLI-Parameter, sondern über eine JSON-Datei + `az rest --body @datei.json` übergeben. Das Skript nutzt diesen Ansatz generell für den `username`-Wert der SmtpUsername-Ressource.
 
 Ein alleinstehendes `@` (z.B. für DNS-Root-Records `-n @` oder Datei-Referenzen `--body @file.json`) muss in PowerShell **immer gequotet** werden (`"@"` bzw. `"@file.json"`), sonst versucht PowerShell, es als Splat-Operator zu interpretieren.
@@ -57,12 +57,12 @@ Ein alleinstehendes `@` (z.B. für DNS-Root-Records `-n @` oder Datei-Referenzen
 Wenn die Zieldomain schon einen `v=spf1`-TXT-Record hat (z.B. für bestehenden Mailversand), darf **kein zweiter** `v=spf1`-Record hinzugefügt werden — laut RFC 7208 ist das ungültig (SPF-PermError) und beeinträchtigt **die gesamte** Mail-Zustellung der Domain, nicht nur die neue. Vor dem Hinzufügen immer prüfen, ob `include:spf.protection.outlook.com` schon in einem bestehenden SPF-Record enthalten ist — falls ja, ist nichts zu tun. Das Skript prüft das automatisch (`-UseAzureDns`).
 
 ### 5. Custom Roles sind subscription-gebunden
-Falls beim ursprünglichen Setup eine **Custom Role** (statt einer eingebauten Rolle) für die RBAC-Zuweisung verwendet wurde, ist diese meist nur in der Subscription definiert, in der sie erstellt wurde. Bei einem Subscription-Wechsel (wie bei uns) schlägt die Zuweisung mit `Role '...' doesn't exist` fehl. **Empfehlung: die eingebaute Rolle `Communication and Email Service Owner` verwenden**, die existiert überall und erspart dieses Problem.
+Falls beim ursprünglichen Setup eine **Custom Role** (statt einer eingebauten Rolle) für die RBAC-Zuweisung verwendet wurde, ist diese meist nur in der Subscription definiert, in der sie erstellt wurde. Bei einem Subscription-Wechsel schlägt die Zuweisung mit `Role '...' doesn't exist` fehl. **Empfehlung: die eingebaute Rolle `Communication and Email Service Owner` verwenden**, die existiert überall und erspart dieses Problem.
 
 ## FAQ
 
 **Wie viele Absenderadressen (Sender Usernames / MailFrom-Adressen) kann ich pro Domain anlegen?**
-Bis zu **100 SenderUsername/MailFrom-Ressourcen pro Domain** (offizielles Service-Limit). Zusätzliche Absenderadressen über den Standard-`DoNotReply@<domain>` hinaus benötigen laut Doku eigentlich vorher ein "higher than default sending limit" auf der Custom Domain (im Portal ist der "Add"-Button sonst ausgegraut) — per CLI/REST hat das Anlegen bei uns aber ohne vorherige Quota-Erhöhung funktioniert.
+Bis zu **100 SenderUsername/MailFrom-Ressourcen pro Domain** (offizielles Service-Limit). Zusätzliche Absenderadressen über den Standard-`DoNotReply@<domain>` hinaus benötigen laut Doku eigentlich vorher ein "higher than default sending limit" auf der Custom Domain (im Portal ist der "Add"-Button sonst ausgegraut) — per CLI/REST lässt sich das Anlegen jedoch auch ohne vorherige Quota-Erhöhung ausführen.
 
 **Wie füge ich eine weitere Absenderadresse hinzu?**
 ```powershell

@@ -31,10 +31,10 @@ Voraussetzung ist eine angemeldete `az`-CLI mit gesetzter Subscription; die Erwe
 ## Die Setup-Doku daneben lesen
 
 `ACS-Email-SMTP-Relay-Setup.md` gehört zum Skript und ist der eigentliche Wert dieses Ordners.
-Sie hält die Stolperfallen fest, die beim ersten Aufbau Zeit gekostet haben:
+Sie hält die Stolperfallen fest, die beim Aufbau typischerweise Zeit kosten:
 
 - Die verbreitete Blog-Anleitung ist überholt.
-- Der früher übliche zusammengesetzte Benutzername ist inzwischen **verboten**.
+- Ein aus Ressourcenname, App-ID und Tenant-ID zusammengesetzter Benutzername wird von der API **abgelehnt**.
 - PowerShell zerlegt `|` und `@` im Kommandozeilenkontext – die Anmeldedaten müssen entsprechend
   übergeben werden.
 - **Doppelte SPF-Einträge brechen die Zustellung**, ohne dass der Dienst es meldet.

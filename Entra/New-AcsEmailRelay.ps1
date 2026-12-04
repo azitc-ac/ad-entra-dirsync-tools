@@ -9,17 +9,17 @@ Voraussetzungen:
 - Eine bestehende Entra-App-Registrierung mit Client Secret (fuer SMTP AUTH). Falls noch keine existiert: -CreateEntraApp verwenden.
 - Falls -UseAzureDns verwendet wird: die DNS-Zone der Domain muss bereits als Azure-DNS-Zone existieren
 
-Beispiel (Testtenant, wie beim ersten Aufbau verwendet):
+Beispiel mit vorhandener Entra-App und Azure DNS:
   .\New-AcsEmailRelay.ps1 -ResourceGroupName rg-comsvc-edge -CommServiceName comsvc-edge `
       -EmailServiceName acs-email-edge -DomainName example.com `
       -EntraApplicationId <AppId> -EntraTenantId <TenantId> `
       -SmtpLoginUsername edge-relay-svc -UseAzureDns -DnsZoneResourceGroup DNS
 
-Beispiel bei einem Kunden, inkl. neuer Entra App:
-  .\New-AcsEmailRelay.ps1 -ResourceGroupName rg-mail-kunde -CommServiceName comsvc-kunde `
-      -EmailServiceName acs-email-kunde -DomainName mail.kunde.de `
-      -CreateEntraApp -EntraAppDisplayName "ACS SMTP Relay - Kunde" `
-      -SmtpLoginUsername kunde-relay-svc
+Beispiel mit neuer Entra App:
+  .\New-AcsEmailRelay.ps1 -ResourceGroupName rg-mail-contoso -CommServiceName comsvc-contoso `
+      -EmailServiceName acs-email-contoso -DomainName mail.contoso.com `
+      -CreateEntraApp -EntraAppDisplayName "ACS SMTP Relay - Contoso" `
+      -SmtpLoginUsername contoso-relay-svc
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -232,7 +232,7 @@ if ($PSCmdlet.ShouldProcess($SmtpUsernameResourceName, "Create SMTP username res
 }
 Remove-Item $tmpJson -ErrorAction SilentlyContinue
 
-Write-Host "`nFertig. SMTP-Zugangsdaten fuer Send-MailMessage / Send-Notification:"
+Write-Host "`nFertig. SMTP-Zugangsdaten fuer Send-MailMessage bzw. einen SMTP-Client:"
 Write-Host "  Server:   smtp.azurecomm.net (Port 587, TLS)"
 Write-Host "  Username: $SmtpLoginUsername"
 Write-Host "  Passwort: Client Secret der Entra-App ($EntraApplicationId)"
